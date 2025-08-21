@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电商视频快创 - 一键生成产品宣传视频</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563eb',
+                        secondary: '#f97316',
+                        neutral: '#f3f4f6',
+                        dark: '#1e293b'
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .step-active {
+                @apply bg-primary text-white border-primary;
+            }
+            .step-completed {
+                @apply bg-green-500 text-white border-green-500;
+            }
+            .step-pending {
+                @apply bg-white text-gray-400 border-gray-300;
+            }
+            .platform-active {
+                @apply border-primary bg-blue-50;
+            }
+            .fade-in {
+                animation: fadeIn 0.5s ease-in-out;
+            }
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+        }
+    </style>
+</head>
+<body class="font-inter bg-gray-50 text-dark min-h-screen">
+    <!-- 顶部导航 -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fa fa-film text-primary text-2xl"></i>
+                <h1 class="text-xl font-bold text-primary">电商视频快创</h1>
+            </div>
+            <div class="hidden md:flex items-center space-x-6">
+                <a href="#" class="text-gray-600 hover:text-primary transition-colors">
+                    <i class="fa fa-question-circle mr-1"></i>帮助
+                </a>
+                <a href="#" class="text-gray-600 hover:text-primary transition-colors">
+                    <i class="fa fa-lightbulb-o mr-1"></i>示例
+                </a>
+            </div>
+            <button class="md:hidden text-gray-600">
+                <i class="fa fa-ellipsis-v text-xl"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- 步骤指示器 -->
+        <div class="mb-10">
+            <div class="flex justify-between items-center relative">
+                <!-- 连接线 -->
+                <div class="absolute top-1/2 left-0 right-0 h-1 bg-gray-200 -translate-y-1/2 z-0"></div>
+                <div id="progress-bar" class="absolute top-1/2 left-0 h-1 bg-primary-500 -translate-y-1/2 z-10 transition-all duration-500" style="width: 0%"></div>
+                
+                <!-- 步骤1 -->
+                <div class="relative z-20 flex flex-col items-center">
+                    <div id="step-1-indicator" class="w-10 h-10 rounded-full border-2 step-active flex items-center justify-center mb-2">
+                        <i class="fa fa-image"></i>
+                    </div>
+                    <span class="text-sm font-medium">上传素材</span>
+                </div>
+                
+                <!-- 步骤2 -->
+                <div class="relative z-20 flex flex-col items-center">
+                    <div id="step-2-indicator" class="w-10 h-10 rounded-full border-2 step-pending flex items-center justify-center mb-2">
+                        <i class="fa fa-cog"></i>
+                    </div>
+                    <span class="text-sm font-medium">视频设置</span>
+                </div>
+                
+                <!-- 步骤3 -->
+                <div class="relative z-20 flex flex-col items-center">
+                    <div id="step-3-indicator" class="w-10 h-10 rounded-full border-2 step-pending flex items-center justify-center mb-2">
+                        <i class="fa fa-microphone"></i>
+                    </div>
+                    <span class="text-sm font-medium">文案配音</span>
+                </div>
+                
+                <!-- 步骤4 -->
+                <div class="relative z-20 flex flex-col items-center">
+                    <div id="step-4-indicator" class="w-10 h-10 rounded-full border-2 step-pending flex items-center justify-center mb-2">
+                        <i class="fa fa-play-circle"></i>
+                    </div>
+                    <span class="text-sm font-medium">生成视频</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 步骤内容区 -->
+        <div class="bg-white rounded-xl shadow-md p-6 md:p-8 mb-8 min-h-[400px]">
+            <!-- 步骤1: 上传素材 -->
+            <div id="step-1" class="fade-in">
+                <h2 class="text-2xl font-bold mb-6">上传产品图片</h2>
+                <p class="text-gray-600 mb-6">上传1-5张产品图片，清晰展示产品特点（推荐正面、侧面和细节图）</p>
+                
+                <!-- 图片上传区 -->
+                <div id="upload-area" class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center mb-6 hover:border-primary transition-colors cursor-pointer bg-gray-50">
+                    <input type="file" id="image-upload" class="hidden" accept="image/*" multiple>
+                    <i class="fa fa-cloud-upload text-4xl text-gray-400 mb-3"></i>
+                    <p class="text-gray-500 mb-2">点击或拖放图片到此处上传</p>
+                    <p class="text-xs text-gray-400">支持JPG、PNG格式，单张不超过5MB</p>
+                </div>
+                
+                <!-- 已上传图片预览 -->
+                <div id="preview-container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 mb-6 hidden">
+                    <!-- 图片预览动态添加 -->
+                </div>
+                
+                <!-- 产品信息 -->
+                <div class="mb-6">
+                    <label for="product-name" class="block text-sm font-medium text-gray-700 mb-1">产品名称 <span class="text-red-500">*</span></label>
+                    <input type="text" id="product-name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors" placeholder="例如：无线蓝牙耳机">
+                </div>
+                
+                <div class="mb-6">
+                    <label for="product-features" class="block text-sm font-medium text-gray-700 mb-1">核心卖点（选填）</label>
+                    <textarea id="product-features" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors" placeholder="描述产品的主要特点和优势，帮助生成更精准的视频内容"></textarea>
+                </div>
+                
+                <div class="flex justify-end">
+                    <button id="to-step-2" class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        下一步 <i class="fa fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 步骤2: 视频设置 -->
+            <div id="step-2" class="hidden fade-in">
+                <h2 class="text-2xl font-bold mb-6">视频设置</h2>
+                <p class="text-gray-600 mb-6">选择适合的平台和视频风格，生成符合平台规范的视频</p>
+                
+                <!-- 平台选择 -->
+                <div class="mb-8">
+                    <label class="block text-sm font-medium text-gray-700 mb-3">发布平台 <span class="text-red-500">*</span></label>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="platform-option border-2 rounded-lg p-3 text-center cursor-pointer hover:border-primary transition-colors" data-platform="douyin" data-aspect="9:16">
+                            <i class="fa fa-music text-2xl mb-2 text-gray-700"></i>
+                            <p class="text-sm">抖音</p>
+                        </div>
+                        <div class="platform-option border-2 rounded-lg p-3 text-center cursor-pointer hover:border-primary transition-colors" data-platform="taobao" data-aspect="1:1">
+                            <i class="fa fa-shopping-bag text-2xl mb-2 text-gray-700"></i>
+                            <p class="text-sm">淘宝</p>
+                        </div>
+                        <div class="platform-option border-2 rounded-lg p-3 text-center cursor-pointer hover:border-primary transition-colors" data-platform="pinduoduo" data-aspect="1:1">
+                            <i class="fa fa-shopping-cart text-2xl mb-2 text-gray-700"></i>
+                            <p class="text-sm">拼多多</p>
+                        </div>
+                        <div class="platform-option border-2 rounded-lg p-3 text-center cursor-pointer hover:border-primary transition-colors" data-platform="kuaishou" data-aspect="9:16">
+                            <i class="fa fa-video-camera text-2xl mb-2 text-gray-700"></i>
+                            <p class="text-sm">快手</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 视频风格 -->
+                <div class="mb-8">
+                    <label class="block text-sm font-medium text-gray-700 mb-3">视频风格 <span class="text-red-500">*</span></label>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="style-option border-2 rounded-lg overflow-hidden cursor-pointer hover:border-primary transition-colors" data-style="simple">
+                            <div class="bg-gray-100 h-24 flex items-center justify-center">
+                                <i class="fa fa-th-large text-4xl text-gray-400"></i>
+                            </div>
+                            <div class="p-3">
+                                <h3 class="font-medium">简约展示</h3>
+                                <p class="text-xs text-gray-500">产品图片轮播展示</p>
+                            </div>
+                        </div>
+                        <div class="style-option border-2 rounded-lg overflow-hidden cursor-pointer hover:border-primary transition-colors" data-style="scene">
+                            <div class="bg-gray-100 h-24 flex items-center justify-center">
+                                <i class="fa fa-home text-4xl text-gray-400"></i>
+                            </div>
+                            <div class="p-3">
+                                <h3 class="font-medium">场景化</h3>
+                                <p class="text-xs text-gray-500">模拟产品使用场景</p>
+                            </div>
+                        </div>
+                        <div class="style-option border-2 rounded-lg overflow-hidden cursor-pointer hover:border-primary transition-colors" data-style="function">
+                            <div class="bg-gray-100 h-24 flex items-center justify-center">
+                                <i class="fa fa-cogs text-4xl text-gray-400"></i>
+                            </div>
+                            <div class="p-3">
+                                <h3 class="font-medium">功能演示</h3>
+                                <p class="text-xs text-gray-500">突出产品功能特点</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 视频时长 -->
+                <div class="mb-8">
+                    <label class="block text-sm font-medium text-gray-700 mb-3">视频时长 <span id="duration-value" class="text-primary font-medium">15</span>秒</label>
+                    <input type="range" id="video-duration" min="5" max="30" step="5" value="15" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary">
+                </div>
+                
+                <div class="flex justify-between">
+                    <button id="back-to-1" class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                        <i class="fa fa-arrow-left mr-1"></i> 上一步
+                    </button>
+                    <button id="to-step-3" class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        下一步 <i class="fa fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 步骤3: 文案配音 -->
+            <div id="step-3" class="hidden fade-in">
+                <h2 class="text-2xl font-bold mb-6">文案与配音</h2>
+                <p class="text-gray-600 mb-6">添加产品介绍文案，选择合适的配音风格</p>
+                
+                <!-- 文案生成与编辑 -->
+                <div class="mb-6">
+                    <div class="flex justify-between items-center mb-2">
+                        <label for="video-script" class="block text-sm font-medium text-gray-700">视频文案 <span class="text-red-500">*</span></label>
+                        <button id="generate-script" class="text-sm text-primary hover:text-primary/80 transition-colors">
+                            <i class="fa fa-magic mr-1"></i> 智能生成
+                        </button>
+                    </div>
+                    <textarea id="video-script" rows="4" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors" placeholder="输入视频中的旁白文案，描述产品特点和优势"></textarea>
+                    <p class="text-xs text-gray-400 mt-1">文案长度建议与视频时长匹配（15秒约50字）</p>
+                </div>
+                
+                <!-- 配音设置 -->
+                <div class="mb-8">
+                    <label class="block text-sm font-medium text-gray-700 mb-3">配音风格 <span class="text-red-500">*</span></label>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <div class="voice-option border-2 rounded-lg p-3 text-center cursor-pointer hover:border-primary transition-colors" data-voice="female">
+                            <i class="fa fa-female text-xl mb-1 text-gray-700"></i>
+                            <p class="text-sm">女声</p>
+                        </div>
+                        <div class="voice-option border-2 rounded-lg p-3 text-center cursor-pointer hover:border-primary transition-colors" data-voice="male">
+                            <i class="fa fa-male text-xl mb-1 text-gray-700"></i>
+                            <p class="text-sm">男声</p>
+                        </div>
+                        <div class="voice-option border-2 rounded-lg p-3 text-center cursor-pointer hover:border-primary transition-colors" data-voice="child">
+                            <i class="fa fa-child text-xl mb-1 text-gray-700"></i>
+                            <p class="text-sm">童声</p>
+                        </div>
+                        <div class="voice-option border-2 rounded-lg p-3 text-center cursor-pointer hover:border-primary transition-colors" data-voice="robot">
+                            <i class="fa fa-android text-xl mb-1 text-gray-700"></i>
+                            <p class="text-sm">机械音</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 背景音乐 -->
+                <div class="mb-8">
+                    <label class="block text-sm font-medium text-gray-700 mb-3">背景音乐 <span class="text-red-500">*</span></label>
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                        <div class="music-option border-2 rounded-lg p-3 text-center cursor-pointer hover:border-primary transition-colors" data-music="light">
+                            <i class="fa fa-music text-xl mb-1 text-gray-700"></i>
+                            <p class="text-sm">轻快</p>
+                        </div>
+                        <div class="music-option border-2 rounded-lg p-3 text-center cursor-pointer hover:border-primary transition-colors" data-music="professional">
+                            <i class="fa fa-briefcase text-xl mb-1 text-gray-700"></i>
+                            <p class="text-sm">专业</p>
+                        </div>
+                        <div class="music-option border-2 rounded-lg p-3 text-center cursor-pointer hover:border-primary transition-colors" data-music="promotion">
+                            <i class="fa fa-trophy text-xl mb-1 text-gray-700"></i>
+                            <p class="text-sm">促销</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex justify-between">
+                    <button id="back-to-2" class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                        <i class="fa fa-arrow-left mr-1"></i> 上一步
+                    </button>
+                    <button id="to-step-4" class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        生成视频 <i class="fa fa-play ml-1"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 步骤4: 生成视频 -->
+            <div id="step-4" class="hidden fade-in">
+                <h2 class="text-2xl font-bold mb-6">视频生成中</h2>
+                
+                <!-- 生成状态 -->
+                <div id="generating-state" class="text-center py-8">
+                    <div class="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-6"></div>
+                    <p class="text-gray-700 mb-2">正在生成您的电商视频...</p>
+                    <p class="text-gray-500 text-sm">请稍候，视频生成需要一定时间</p>
+                    
+                    <div class="mt-8 max-w-md mx-auto">
+                        <div class="bg-gray-200 rounded-full h-2.5 mb-2">
+                            <div id="generation-progress" class="bg-primary h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <p id="progress-text" class="text-xs text-gray-500 text-right">处理中...</p>
+                    </div>
+                </div>
+                
+                <!-- 生成完成 -->
+                <div id="completed-state" class="hidden">
+                    <div class="mb-6">
+                        <div class="aspect-video bg-gray-100 rounded-lg overflow-hidden mb-4 relative">
+                            <video id="result-video" controls class="w-full h-full object-cover">
+                                <source src="" type="video/mp4">
+                                您的浏览器不支持视频播放
+                            </video>
+                            <div class="absolute top-2 right-2 bg-primary/90 text-white text-xs px-2 py-1 rounded">
+                                <span id="video-platform-badge">抖音</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <h3 class="font-medium mb-2">视频信息</h3>
+                        <div class="grid grid-cols-2 gap-4 text-sm">
+                            <div>
+                                <p class="text-gray-500">平台</p>
+                                <p id="info-platform" class="font-medium">抖音 (9:16)</p>
+                            </div>
+                            <div>
+                                <p class="text-gray-500">时长</p>
+                                <p id="info-duration" class="font-medium">15秒</p>
+                            </div>
+                            <div>
+                                <p class="text-gray-500">风格</p>
+                                <p id="info-style" class="font-medium">简约展示</p>
+                            </div>
+                            <div>
+                                <p class="text-gray-500">生成时间</p>
+                                <p id="info-time" class="font-medium">刚刚</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 错误状态 -->
+                <div id="error-state" class="hidden text-center py-8">
+                    <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fa fa-exclamation-triangle text-2xl text-red-500"></i>
+                    </div>
+                    <h3 class="text-lg font-medium text-red-700 mb-2">操作失败</h3>
+                    <p id="error-message" class="text-gray-600 mb-6">请检查网络连接后重试</p>
+                    <button id="retry-button" class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">
+                        <i class="fa fa-refresh mr-1"></i> 重试
+                    </button>
+                </div>
+                
+                <div id="action-buttons" class="flex justify-between hidden">
+                    <button id="generate-another" class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                        <i class="fa fa-refresh mr-1"></i> 重新生成
+                    </button>
+                    <button id="download-video" class="px-6 py-2 bg-secondary text-white rounded-lg hover:bg-secondary/90 transition-colors">
+                        <i class="fa fa-download mr-1"></i> 下载视频
+                    </button>
+                </div>
+                
+                <div id="back-button" class="flex justify-start">
+                    <button id="back-to-3" class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                        <i class="fa fa-arrow-left mr-1"></i> 返回修改
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 使用提示 -->
+        <div class="bg-blue-50 border border-blue-100 rounded-lg p-4 mb-8">
+            <div class="flex items-start">
+                <i class="fa fa-lightbulb-o text-blue-500 mt-1 mr-3"></i>
+                <div>
+                    <h3 class="font-medium text-blue-800 mb-1">使用提示</h3>
+                    <p class="text-sm text-blue-700">1. 已对接本地后端服务，确保后端已启动<br>2. 视频生成可能需要30-60秒，请耐心等待<br>3. 使用高质量产品图片可获得更好的视频效果</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-white border-t border-gray-200 py-6">
+        <div class="container mx-auto px-4 text-center text-gray-500 text-sm">
+            <p>电商视频快创工具 &copy; 2023 - 免费生成电商产品宣传视频</p>
+            <div class="flex justify-center space-x-4 mt-3">
+                <a href="#" class="hover:text-primary transition-colors">隐私政策</a>
+                <a href="#" class="hover:text-primary transition-colors">使用条款</a>
+                <a href="#" class="hover:text-primary transition-colors">帮助中心</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 全局变量 - 对接本地后端服务
+        const API_BASE_URL = 'http://localhost:8080';
+        let currentStep = 1;
+        let selectedImages = []; // 存储图片ID和预览URL
+        let selectedPlatform = null;
+        let selectedStyle = null;
+        let selectedVoice = null;
+        let selectedMusic = null;
+        let taskId = null;
+        let checkStatusInterval = null;
+        let taskStartTime = null;
+        
+        // DOM元素引用
+        const stepIndicators = [
+            document.getElementById('step-1-indicator'),
+            document.getElementById('step-2-indicator'),
+            document.getElementById('step-3-indicator'),
+            document.getElementById('step-4-indicator')
+        ];
+        
+        const stepContents = [
+            document.getElementById('step-1'),
+            document.getElementById('step-2'),
+            document.getElementById('step-3'),
+            document.getElementById('step-4')
+        ];
+        
+        const progressBar = document.getElementById('progress-bar');
+        const uploadArea = document.getElementById('upload-area');
+        const imageUpload = document.getElementById('image-upload');
+        const previewContainer = document.getElementById('preview-container');
+        const productName = document.getElementById('product-name');
+        const toStep2Btn = document.getElementById('to-step-2');
+        const durationSlider = document.getElementById('video-duration');
+        const durationValue = document.getElementById('duration-value');
+        const toStep3Btn = document.getElementById('to-step-3');
+        const toStep4Btn = document.getElementById('to-step-4');
+        const generateScriptBtn = document.getElementById('generate-script');
+        const videoScript = document.getElementById('video-script');
+        const generatingState = document.getElementById('generating-state');
+        const completedState = document.getElementById('completed-state');
+        const errorState = document.getElementById('error-state');
+        const errorMessage = document.getElementById('error-message');
+        const actionButtons = document.getElementById('action-buttons');
+        const backButton = document.getElementById('back-button');
+        const generationProgress = document.getElementById('generation-progress');
+        const progressText = document.getElementById('progress-text');
+        
+        // 初始化事件监听
+        function initEventListeners() {
+            // 步骤导航按钮
+            document.getElementById('to-step-2').addEventListener('click', () => goToStep(2));
+            document.getElementById('back-to-1').addEventListener('click', () => goToStep(1));
+            document.getElementById('to-step-3').addEventListener('click', () => goToStep(3));
+            document.getElementById('back-to-2').addEventListener('click', () => goToStep(2));
+            document.getElementById('to-step-4').addEventListener('click', () => goToStep(4));
+            document.getElementById('back-to-3').addEventListener('click', () => goToStep(3));
+            document.getElementById('generate-another').addEventListener('click', resetAndRestart);
+            document.getElementById('retry-button').addEventListener('click', startVideoGeneration);
+            
+            // 上传区域交互
+            uploadArea.addEventListener('click', () => imageUpload.click());
+            
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('border-primary');
+            });
+            
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('border-primary');
+            });
+            
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('border-primary');
+                if (e.dataTransfer.files.length) {
+                    handleFiles(e.dataTransfer.files);
+                }
+            });
+            
+            // 文件选择变化
+            imageUpload.addEventListener('change', (e) => {
+                handleFiles(e.target.files);
+            });
+            
+            // 平台选择
+            document.querySelectorAll('.platform-option').forEach(option => {
+                option.addEventListener('click', () => {
+                    document.querySelectorAll('.platform-option').forEach(opt => opt.classList.remove('platform-active'));
+                    option.classList.add('platform-active');
+                    selectedPlatform = option.dataset.platform;
+                    checkStep2Completion();
+                });
+            });
+            
+            // 风格选择
+            document.querySelectorAll('.style-option').forEach(option => {
+                option.addEventListener('click', () => {
+                    document.querySelectorAll('.style-option').forEach(opt => opt.classList.remove('border-primary'));
+                    option.classList.add('border-primary');
+                    selectedStyle = option.dataset.style;
+                    checkStep2Completion();
+                });
+            });
+            
+            // 时长选择
+            durationSlider.addEventListener('input', () => {
+                durationValue.textContent = durationSlider.value;
+            });
+            
+            // 配音选择
+            document.querySelectorAll('.voice-option').forEach(option => {
+                option.addEventListener('click', () => {
+                    document.querySelectorAll('.voice-option').forEach(opt => opt.classList.remove('border-primary'));
+                    option.classList.add('border-primary');
+                    selectedVoice = option.dataset.voice;
+                    checkStep3Completion();
+                });
+            });
+            
+            // 音乐选择
+            document.querySelectorAll('.music-option').forEach(option => {
+                option.addEventListener('click', () => {
+                    document.querySelectorAll('.music-option').forEach(opt => opt.classList.remove('border-primary'));
+                    option.classList.add('border-primary');
+                    selectedMusic = option.dataset.music;
+                    checkStep3Completion();
+                });
+            });
+            
+            // 智能生成文案
+            generateScriptBtn.addEventListener('click', generateScript);
+            
+            // 表单输入变化监听
+            productName.addEventListener('input', checkStep1Completion);
+            videoScript.addEventListener('input', checkStep3Completion);
+            
+            // 下载视频
+            document.getElementById('download-video').addEventListener('click', downloadVideo);
+        }
+        
+        // 处理上传文件（对接后端）
+        function handleFiles(files) {
+            const imageFiles = Array.from(files).filter(file => file.type.startsWith('image/'));
+            
+            if (selectedImages.length + imageFiles.length > 5) {
+                alert('最多只能上传5张图片');
+                return;
+            }
+            
+            imageFiles.forEach(file => {
+                // 创建FormData
+                const formData = new FormData();
+                formData.append('image', file);
+                
+                // 显示上传中状态
+                const tempPreview = document.createElement('div');
+                tempPreview.className = 'relative group';
+                tempPreview.innerHTML = `
+                    <div class="w-full h-24 bg-gray-100 rounded-md flex items-center justify-center">
+                        <i class="fa fa-spinner fa-spin text-gray-400"></i>
+                    </div>
+                `;
+                previewContainer.appendChild(tempPreview);
+                previewContainer.classList.remove('hidden');
+                
+                // 上传到后端
+                fetch(`${API_BASE_URL}/upload-image`, {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('图片上传失败');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        // 上传成功，显示预览
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                            // 移除临时预览
+                            tempPreview.remove();
+                            
+                            // 添加正式预览
+                            const preview = document.createElement('div');
+                            preview.className = 'relative group';
+                            preview.dataset.id = data.image_id;
+                            
+                            preview.innerHTML = `
+                                <img src="${e.target.result}" class="w-full h-24 object-cover rounded-md" alt="产品图片">
+                                <button class="absolute top-1 right-1 bg-white/80 hover:bg-white text-red-500 rounded-full w-6 h-6 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <i class="fa fa-times text-xs"></i>
+                                </button>
+                            `;
+                            
+                            // 添加删除事件
+                            preview.querySelector('button').addEventListener('click', (e) => {
+                                e.stopPropagation();
+                                const id = preview.dataset.id;
+                                selectedImages = selectedImages.filter(img => img.id !== id);
+                                preview.remove();
+                                
+                                if (selectedImages.length === 0) {
+                                    previewContainer.classList.add('hidden');
+                                }
+                                
+                                checkStep1Completion();
+                            });
+                            
+                            previewContainer.appendChild(preview);
+                            
+                            // 保存图片ID和预览URL
+                            selectedImages.push({
+                                id: data.image_id,
+                                url: e.target.result
+                            });
+                            
+                            checkStep1Completion();
+                        };
+                        reader.readAsDataURL(file);
+                    } else {
+                        throw new Error(data.message || '图片上传失败');
+                    }
+                })
+                .catch(error => {
+                    console.error('上传错误:', error);
+                    tempPreview.innerHTML = `
+                        <div class="w-full h-24 bg-red-50 rounded-md flex items-center justify-center">
+                            <i class="fa fa-exclamation-circle text-red-400"></i>
+                        </div>
+                    `;
+                    // 3秒后移除错误预览
+                    setTimeout(() => {
+                        tempPreview.remove();
+                        if (previewContainer.children.length === 0) {
+                            previewContainer.classList.add('hidden');
+                        }
+                    }, 3000);
+                });
+            });
+        }
+        
+        // 检查步骤1完成状态
+        function checkStep1Completion() {
+            const isComplete = selectedImages.length > 0 && productName.value.trim() !== '';
+            toStep2Btn.disabled = !isComplete;
+            return isComplete;
+        }
+        
+        // 检查步骤2完成状态
+        function checkStep2Completion() {
+            const isComplete = selectedPlatform !== null && selectedStyle !== null;
+            toStep3Btn.disabled = !isComplete;
+            return isComplete;
+        }
+        
+        // 检查步骤3完成状态
+        function checkStep3Completion() {
+            const isComplete = selectedVoice !== null && selectedMusic !== null && videoScript.value.trim() !== '';
+            toStep4Btn.disabled = !isComplete;
+            return isComplete;
+        }
+        
+        // 生成智能文案
+        function generateScript() {
+            if (!productName.value.trim()) {
+                alert('请先输入产品名称');
+                return;
+            }
+            
+            const product = productName.value.trim();
+            let features = document.getElementById('product-features').value.trim() || '品质优良，价格实惠';
+            let script = `${product}，${features}。设计精美，使用方便，是您的理想选择。现在购买还有优惠，赶紧行动吧！`;
+            
+            const duration = parseInt(durationSlider.value);
+            if (duration < 10) {
+                script = script.substring(0, 30) + '...';
+            } else if (duration > 20) {
+                script += ` 这款${product}采用优质材料制作，经久耐用，深受消费者喜爱。无论是自己使用还是赠送亲友，都是不错的选择。`;
+            }
+            
+            videoScript.value = script;
+            checkStep3Completion();
+        }
+        
+        // 切换步骤
+        function goToStep(step) {
+            currentStep = step;
+            
+            // 更新步骤指示器
+            stepIndicators.forEach((indicator, index) => {
+                const stepNum = index + 1;
+                indicator.classList.remove('step-active', 'step-completed', 'step-pending');
+                
+                if (stepNum < currentStep) {
+                    indicator.classList.add('step-completed');
+                    indicator.innerHTML = '<i class="fa fa-check"></i>';
+                } else if (stepNum === currentStep) {
+                    indicator.classList.add('step-active');
+                } else {
+                    indicator.classList.add('step-pending');
+                }
+            });
+            
+            // 更新进度条
+            progressBar.style.width = `${(currentStep - 1) * 33.33}%`;
+            
+            // 显示当前步骤内容
+            stepContents.forEach((content, index) => {
+                if (index + 1 === currentStep) {
+                    content.classList.remove('hidden');
+                } else {
+                    content.classList.add('hidden');
+                }
+            });
+            
+            // 步骤4开始生成视频
+            if (step === 4) {
+                startVideoGeneration();
+            }
+        }
+        
+        // 开始视频生成（对接后端）
+        async function startVideoGeneration() {
+            generatingState.classList.remove('hidden');
+            completedState.classList.add('hidden');
+            errorState.classList.add('hidden');
+            actionButtons.classList.add('hidden');
+            backButton.classList.remove('hidden');
+            generationProgress.style.width = '0%';
+            progressText.textContent = '提交请求中...';
+            
+            try {
+                taskStartTime = new Date();
+                
+                // 收集所有参数
+                const requestData = {
+                    product_name: productName.value.trim(),
+                    product_features: document.getElementById('product-features').value.trim(),
+                    platform: selectedPlatform,
+                    style: selectedStyle,
+                    duration: parseInt(durationSlider.value),
+                    script: videoScript.value.trim(),
+                    voice: selectedVoice,
+                    music: selectedMusic,
+                    image_ids: selectedImages.map(img => img.id) // 传递图片ID列表
+                };
+                
+                // 调用后端生成接口
+                const response = await fetch(`${API_BASE_URL}/generate-video`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                const result = await response.json();
+                
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || '视频生成请求失败');
+                }
+                
+                // 获取任务ID
+                taskId = result.task_id;
+                progressText.textContent = '视频生成中...';
+                
+                // 检查状态
+                if (checkStatusInterval) clearInterval(checkStatusInterval);
+                checkTaskStatus();
+                checkStatusInterval = setInterval(checkTaskStatus, 3000);
+                
+            } catch (error) {
+                console.error('视频生成错误:', error);
+                showErrorState(error.message);
+            }
+        }
+        
+        // 检查任务状态（对接后端）
+        async function checkTaskStatus() {
+            if (!taskId) return;
+            
+            try {
+                // 调用后端状态查询接口
+                const response = await fetch(`${API_BASE_URL}/check-status/${taskId}`);
+                const result = await response.json();
+                
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || '查询任务状态失败');
+                }
+                
+                // 更新进度
+                const progress = result.progress || 0;
+                generationProgress.style.width = `${progress}%`;
+                progressText.textContent = `处理中 (${progress}%)`;
+                
+                // 检查状态
+                switch (result.status) {
+                    case 'succeeded':
+                        clearInterval(checkStatusInterval);
+                        progressText.textContent = '100%';
+                        
+                        // 显示完成状态
+                        setTimeout(() => {
+                            generatingState.classList.add('hidden');
+                            completedState.classList.remove('hidden');
+                            actionButtons.classList.remove('hidden');
+                            backButton.classList.add('hidden');
+                            
+                            // 更新视频信息
+                            document.getElementById('info-platform').textContent = 
+                                selectedPlatform === 'douyin' ? '抖音 (9:16)' :
+                                selectedPlatform === 'taobao' ? '淘宝 (1:1)' :
+                                selectedPlatform === 'pinduoduo' ? '拼多多 (1:1)' :
+                                '快手 (9:16)';
+                                
+                            document.getElementById('video-platform-badge').textContent = 
+                                selectedPlatform === 'douyin' ? '抖音' :
+                                selectedPlatform === 'taobao' ? '淘宝' :
+                                selectedPlatform === 'pinduoduo' ? '拼多多' :
+                                '快手';
+                                
+                            document.getElementById('info-duration').textContent = `${durationSlider.value}秒`;
+                            document.getElementById('info-style').textContent = 
+                                selectedStyle === 'simple' ? '简约展示' :
+                                selectedStyle === 'scene' ? '场景化' :
+                                '功能演示';
+                                
+                            document.getElementById('info-time').textContent = '刚刚';
+                            
+                            // 设置视频URL
+                            document.getElementById('result-video').src = result.video_url;
+                        }, 500);
+                        break;
+                    case 'failed':
+                        clearInterval(checkStatusInterval);
+                        showErrorState(result.message || '视频生成失败，请重试');
+                        return;
+                }
+                
+            } catch (error) {
+                console.error('查询任务状态错误:', error);
+                showErrorState(`查询任务状态失败: ${error.message}`);
+            }
+        }
+        
+        // 显示错误状态
+        function showErrorState(message) {
+            clearInterval(checkStatusInterval);
+            generatingState.classList.add('hidden');
+            completedState.classList.add('hidden');
+            errorState.classList.remove('hidden');
+            errorMessage.textContent = message;
+            backButton.classList.remove('hidden');
+        }
+        
+        // 下载视频
+        function downloadVideo() {
+            const videoUrl = document.getElementById('result-video').src;
+            if (!videoUrl) return;
+            
+            const a = document.createElement('a');
+            a.href = videoUrl;
+            a.download = `${productName.value.trim()}_宣传视频.mp4`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+        
+        // 重置并重新开始
+        function resetAndRestart() {
+            if (checkStatusInterval) clearInterval(checkStatusInterval);
+            
+            selectedImages = [];
+            selectedPlatform = null;
+            selectedStyle = null;
+            selectedVoice = null;
+            selectedMusic = null;
+            taskId = null;
+            taskStartTime = null;
+            
+            previewContainer.innerHTML = '';
+            previewContainer.classList.add('hidden');
+            
+            productName.value = '';
+            document.getElementById('product-features').value = '';
+            videoScript.value = '';
+            durationSlider.value = 15;
+            durationValue.textContent = '15';
+            
+            document.querySelectorAll('.platform-option').forEach(opt => opt.classList.remove('platform-active'));
+            document.querySelectorAll('.style-option').forEach(opt => opt.classList.remove('border-primary'));
+            document.querySelectorAll('.voice-option').forEach(opt => opt.classList.remove('border-primary'));
+            document.querySelectorAll('.music-option').forEach(opt => opt.classList.remove('border-primary'));
+            
+            toStep2Btn.disabled = true;
+            toStep3Btn.disabled = true;
+            toStep4Btn.disabled = true;
+            
+            goToStep(1);
+        }
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            initEventListeners();
+            goToStep(1);
+        });
+    </script>
+</body>
+</html>
